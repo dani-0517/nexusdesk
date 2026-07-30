@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NexusDesk — Nexus Tech Solution</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#F0F4F8;color:#1a202c;min-height:100vh}
+    .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:#1B2A4A;display:flex;flex-direction:column;z-index:100}
+    .sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.1)}
+    .sidebar-logo h1{color:#fff;font-size:18px;font-weight:700}
+    .sidebar-logo p{color:#90cdf4;font-size:11px;margin-top:3px}
+    .nav{flex:1;padding:16px 0}
+    .nav a{display:flex;align-items:center;gap:10px;padding:11px 20px;color:#a0aec0;text-decoration:none;font-size:14px;font-weight:500;border-left:3px solid transparent;transition:all .15s}
+    .nav a:hover{background:rgba(255,255,255,0.06);color:#fff}
+    .nav a.active{background:rgba(255,255,255,0.1);color:#fff;border-left-color:#00AEEF}
+    .sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.1);color:#718096;font-size:11px;line-height:1.5}
+    .main{margin-left:240px;padding:28px 32px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+    .topbar h2{font-size:22px;font-weight:700;color:#1B2A4A}
+    .topbar p{font-size:13px;color:#718096;margin-top:2px}
+    .badge{background:#EBF8FF;color:#2B6CB0;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+    .stat-card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-left:4px solid #00AEEF}
+    .stat-card.warn{border-left-color:#D97706}
+    .stat-card.danger{border-left-color:#C53030}
+    .stat-card.ok{border-left-color:#276749}
+    .stat-label{font-size:12px;color:#718096;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+    .stat-value{font-size:32px;font-weight:800;color:#1B2A4A;margin-top:6px}
+    .section{display:none}
+    .section.active{display:block}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden;margin-bottom:24px}
+    .card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #EDF2F7}
+    .card-header h3{font-size:15px;font-weight:700;color:#1B2A4A}
+    .card-body{padding:20px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+    .form-full{grid-column:1/-1}
+    .form-group{display:flex;flex-direction:column;gap:5px}
+    .form-group label{font-size:12px;font-weight:600;color:#4A5568;text-transform:uppercase;letter-spacing:.3px}
+    .form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1.5px solid #CBD5E0;border-radius:6px;font-size:14px;color:#1a202c;background:#fff;font-family:inherit}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#2563A8}
+    .form-group textarea{resize:vertical;min-height:80px}
+    .btn{padding:9px 18px;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+    .btn-primary{background:#2563A8;color:#fff}
+    .btn-primary:hover{background:#1B4F8A}
+    .btn-sm{padding:5px 10px;font-size:12px}
+    .btn-danger{background:#FED7D7;color:#C53030}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    thead th{background:#F7FAFC;padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#718096;border-bottom:2px solid #EDF2F7}
+    tbody tr{border-bottom:1px solid #EDF2F7}
+    tbody tr:hover{background:#F7FAFC}
+    tbody td{padding:10px 14px;vertical-align:middle}
+    .tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+    .tag-abierto{background:#DBEAFE;color:#1E40AF}
+    .tag-proceso{background:#FEF3C7;color:#92400E}
+    .tag-resuelto{background:#D1FAE5;color:#065F46}
+    .tag-cerrado{background:#F3F4F6;color:#6B7280}
+    .tag-media{background:#FFFBEB;color:#92400E}
+    .tag-alta{background:#FEE2E2;color:#991B1B}
+    .tag-critica{background:#9B2C2C;color:#fff}
+    .tag-basico{background:#EBF8FF;color:#2B6CB0}
+    .tag-profesional{background:#E9D8FD;color:#553C9A}
+    .tag-enterprise{background:#1B2A4A;color:#fff}
+    .tag-operativo{background:#D1FAE5;color:#065F46}
+    .tag-danado{background:#FEE2E2;color:#991B1B}
+    .alert{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;display:none}
+    .alert.show{display:block}
+    .alert-success{background:#C6F6D5;color:#276749;border:1px solid #9AE6B4}
+    .alert-error{background:#FED7D7;color:#C53030;border:1px solid #FEB2B2}
+    .empty{text-align:center;padding:40px;color:#A0AEC0}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>NexusDesk</h1><p>Nexus Tech Solution</p></div>
+  <nav class="nav">
+    <a href="#" class="active" onclick="showSection('dashboard',this)"><span>📊</span> Dashboard</a>
+    <a href="#" onclick="showSection('clientes',this)"><span>👥</span> Clientes</a>
+    <a href="#" onclick="showSection('tickets',this)"><span>🎫</span> Tickets</a>
+    <a href="#" onclick="showSection('activos',this)"><span>🖥️</span> Activos TI</a>
+  </nav>
+  <div class="sidebar-footer"><strong>Nexus Tech Solution</strong><br>Santo Domingo, RD<br>v1.0 · MVP Alpha</div>
+</aside>
+<main class="main">
+  <div id="dashboard" class="section active">
+    <div class="topbar"><div><h2>Dashboard</h2><p>Resumen general del sistema</p></div><span class="badge" id="fecha-hoy"></span></div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">Clientes Activos</div><div class="stat-value" id="stat-clientes">—</div></div>
+      <div class="stat-card warn"><div class="stat-label">Tickets Abiertos</div><div class="stat-value" id="stat-tickets">—</div></div>
+      <div class="stat-card ok"><div class="stat-label">Activos Registrados</div><div class="stat-value" id="stat-activos">—</div></div>
+      <div class="stat-card danger"><div class="stat-label">Activos Críticos</div><div class="stat-value" id="stat-criticos">—</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card"><div class="card-header"><h3>🎫 Últimos Tickets</h3></div><div class="card-body table-wrap"><table><thead><tr><th>Título</th><th>Cliente</th><th>Estado</th></tr></thead><tbody id="dash-tickets"></tbody></table></div></div>
+      <div class="card"><div class="card-header"><h3>👥 Últimos Clientes</h3></div><div class="card-body table-wrap"><table><thead><tr><th>Nombre</th><th>Empresa</th><th>Plan</th></tr></thead><tbody id="dash-clientes"></tbody></table></div></div>
+    </div>
+  </div>
+  <div id="clientes" class="section">
+    <div class="topbar"><div><h2>Clientes</h2><p>Gestión de clientes registrados</p></div></div>
+    <div class="card"><div class="card-header"><h3>➕ Registrar Nuevo Cliente</h3></div><div class="card-body">
+      <div id="alert-cliente" class="alert"></div>
+      <form id="form-cliente"><div class="form-grid">
+        <div class="form-group"><label>Nombre *</label><input type="text" name="nombre" required/></div>
+        <div class="form-group"><label>Empresa *</label><input type="text" name="empresa" required/></div>
+        <div class="form-group"><label>Email *</label><input type="email" name="email" required/></div>
+        <div class="form-group"><label>Teléfono</label><input type="text" name="telefono"/></div>
+        <div class="form-group"><label>Plan</label><select name="plan"><option value="Basico">Básico — RD$2,500/mes</option><option value="Profesional">Profesional — RD$5,500/mes</option><option value="Enterprise">Enterprise — RD$12,000/mes</option></select></div>
+      </div><div style="margin-top:16px"><button type="submit" class="btn btn-primary">Registrar Cliente</button></div></form>
+    </div></div>
+    <div class="card"><div class="card-header"><h3>👥 Clientes Registrados</h3><button class="btn btn-primary btn-sm" onclick="loadClientes()">↻ Actualizar</button></div><div class="card-body table-wrap">
+      <table><thead><tr><th>#</th><th>Nombre</th><th>Empresa</th><th>Email</th><th>Teléfono</th><th>Plan</th><th>Registro</th><th>Acción</th></tr></thead><tbody id="tabla-clientes"></tbody></table>
+    </div></div>
+  </div>
+  <div id="tickets" class="section">
+    <div class="topbar"><div><h2>Tickets</h2><p>Gestión de incidencias</p></div></div>
+    <div class="card"><div class="card-header"><h3>➕ Crear Ticket</h3></div><div class="card-body">
+      <div id="alert-ticket" class="alert"></div>
+      <form id="form-ticket"><div class="form-grid">
+        <div class="form-group"><label>Cliente *</label><select name="cliente_id" id="select-cliente-ticket" required><option value="">— Seleccionar —</option></select></div>
+        <div class="form-group"><label>Prioridad</label><select name="prioridad"><option value="Baja">Baja</option><option value="Media" selected>Media</option><option value="Alta">Alta</option><option value="Critica">Crítica</option></select></div>
+        <div class="form-group form-full"><label>Título *</label><input type="text" name="titulo" required/></div>
+        <div class="form-group form-full"><label>Descripción *</label><textarea name="descripcion" required></textarea></div>
+      </div><div style="margin-top:16px"><button type="submit" class="btn btn-primary">Crear Ticket</button></div></form>
+    </div></div>
+    <div class="card"><div class="card-header"><h3>🎫 Tickets</h3><button class="btn btn-primary btn-sm" onclick="loadTickets()">↻ Actualizar</button></div><div class="card-body table-wrap">
+      <table><thead><tr><th>#</th><th>Título</th><th>Cliente</th><th>Prioridad</th><th>Estado</th><th>Fecha</th><th>Acción</th></tr></thead><tbody id="tabla-tickets"></tbody></table>
+    </div></div>
+  </div>
+  <div id="activos" class="section">
+    <div class="topbar"><div><h2>Activos TI</h2><p>Inventario de equipos</p></div></div>
+    <div class="card"><div class="card-header"><h3>➕ Registrar Activo</h3></div><div class="card-body">
+      <div id="alert-activo" class="alert"></div>
+      <form id="form-activo"><div class="form-grid cols-3">
+        <div class="form-group"><label>Cliente *</label><select name="cliente_id" id="select-cliente-activo" required><option value="">— Seleccionar —</option></select></div>
+        <div class="form-group"><label>Nombre *</label><input type="text" name="nombre" required/></div>
+        <div class="form-group"><label>Tipo</label><select name="tipo"><option value="Computadora">Computadora</option><option value="Servidor">Servidor</option><option value="Impresora">Impresora</option><option value="Router">Router</option><option value="Switch">Switch</option><option value="Otro">Otro</option></select></div>
+        <div class="form-group"><label>Modelo</label><input type="text" name="modelo"/></div>
+        <div class="form-group"><label>N° Serie</label><input type="text" name="numero_serie"/></div>
+        <div class="form-group"><label>Estado</label><select name="estado"><option value="Operativo">Operativo</option><option value="En Mantenimiento">En Mantenimiento</option><option value="Dañado">Dañado</option><option value="Dado de Baja">Dado de Baja</option></select></div>
+        <div class="form-group"><label>Fecha Compra</label><input type="date" name="fecha_compra"/></div>
+        <div class="form-group"><label>Garantía Hasta</label><input type="date" name="garantia_hasta"/></div>
+      </div><div style="margin-top:16px"><button type="submit" class="btn btn-primary">Registrar Activo</button></div></form>
+    </div></div>
+    <div class="card"><div class="card-header"><h3>🖥️ Inventario</h3><button class="btn btn-primary btn-sm" onclick="loadActivos()">↻ Actualizar</button></div><div class="card-body table-wrap">
+      <table><thead><tr><th>#</th><th>Nombre</th><th>Cliente</th><th>Tipo</th><th>Modelo</th><th>Estado</th><th>Garantía</th><th>Acción</th></tr></thead><tbody id="tabla-activos"></tbody></table>
+    </div></div>
+  </div>
+</main>
+<script>
+function showSection(id,link){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));document.getElementById(id).classList.add('active');if(link)link.classList.add('active');if(id==='dashboard')loadDashboard();if(id==='clientes')loadClientes();if(id==='tickets'){loadClientes();loadTickets();}if(id==='activos'){loadClientes();loadActivos();}}
+const fmt=d=>d?new Date(d).toLocaleDateString('es-DO'):'—';
+const alertEl=(id,msg,type)=>{const el=document.getElementById(id);el.textContent=msg;el.className=`alert alert-${type} show`;setTimeout(()=>el.classList.remove('show'),4000);};
+function tagTicket(e){const m={'Abierto':'tag-abierto','En Proceso':'tag-proceso','Resuelto':'tag-resuelto','Cerrado':'tag-cerrado'};return `<span class="tag ${m[e]||''}">${e}</span>`;}
+function tagPlan(p){const m={'Basico':'tag-basico','Profesional':'tag-profesional','Enterprise':'tag-enterprise'};return `<span class="tag ${m[p]||''}">${p}</span>`;}
+function tagPrioridad(p){const m={'Baja':'','Media':'tag-media','Alta':'tag-alta','Critica':'tag-critica'};return `<span class="tag ${m[p]||''}">${p}</span>`;}
+function tagActivo(e){const m={'Operativo':'tag-operativo','Dañado':'tag-danado'};return `<span class="tag ${m[e]||''}">${e}</span>`;}
+async function loadDashboard(){document.getElementById('fecha-hoy').textContent=new Date().toLocaleDateString('es-DO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});const s=await fetch('/api/stats').then(r=>r.json());document.getElementById('stat-clientes').textContent=s.total_clientes;document.getElementById('stat-tickets').textContent=s.tickets_abiertos;document.getElementById('stat-activos').textContent=s.total_activos;document.getElementById('stat-criticos').textContent=s.activos_criticos;const t=await fetch('/api/tickets').then(r=>r.json());document.getElementById('dash-tickets').innerHTML=t.slice(0,5).map(t=>`<tr><td>${t.titulo}</td><td>${t.cliente_nombre}</td><td>${tagTicket(t.estado)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Sin tickets</td></tr>';const c=await fetch('/api/clientes').then(r=>r.json());document.getElementById('dash-clientes').innerHTML=c.slice(0,5).map(c=>`<tr><td>${c.nombre}</td><td>${c.empresa}</td><td>${tagPlan(c.plan)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Sin clientes</td></tr>';}
+async function loadClientes(){const data=await fetch('/api/clientes').then(r=>r.json());const opts=data.map(c=>`<option value="${c.id}">${c.nombre} — ${c.empresa}</option>`).join('');['select-cliente-ticket','select-cliente-activo'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">— Seleccionar —</option>'+opts;});const tbody=document.getElementById('tabla-clientes');tbody.innerHTML=data.length?data.map(c=>`<tr><td>${c.id}</td><td><strong>${c.nombre}</strong></td><td>${c.empresa}</td><td>${c.email}</td><td>${c.telefono||'—'}</td><td>${tagPlan(c.plan)}</td><td>${fmt(c.fecha_registro)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteCliente(${c.id})">Eliminar</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No hay clientes.</td></tr>';}
+document.getElementById('form-cliente').addEventListener('submit',async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target).entries());const r=await fetch('/api/clientes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(r.ok){alertEl('alert-cliente','✅ '+j.mensaje,'success');e.target.reset();loadClientes();}else{alertEl('alert-cliente','❌ '+j.error,'error');}});
+async function deleteCliente(id){if(!confirm('¿Eliminar cliente?'))return;await fetch(`/api/clientes/${id}`,{method:'DELETE'});loadClientes();}
+async function loadTickets(){const data=await fetch('/api/tickets').then(r=>r.json());const tbody=document.getElementById('tabla-tickets');tbody.innerHTML=data.length?data.map(t=>`<tr><td>${t.id}</td><td><strong>${t.titulo}</strong></td><td>${t.cliente_nombre}</td><td>${tagPrioridad(t.prioridad)}</td><td><select onchange="updateTicketEstado(${t.id},this.value)" style="border:1px solid #CBD5E0;border-radius:4px;padding:3px 6px;font-size:12px">${['Abierto','En Proceso','Resuelto','Cerrado'].map(s=>`<option value="${s}"${s===t.estado?' selected':''}>${s}</option>`).join('')}</select></td><td>${fmt(t.fecha_creacion)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteTicket(${t.id})">Eliminar</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No hay tickets.</td></tr>';}
+document.getElementById('form-ticket').addEventListener('submit',async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target).entries());const r=await fetch('/api/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(r.ok){alertEl('alert-ticket','✅ '+j.mensaje,'success');e.target.reset();loadTickets();}else{alertEl('alert-ticket','❌ '+j.error,'error');}});
+async function updateTicketEstado(id,estado){await fetch(`/api/tickets/${id}/estado`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({estado})});}
+async function deleteTicket(id){if(!confirm('¿Eliminar ticket?'))return;await fetch(`/api/tickets/${id}`,{method:'DELETE'});loadTickets();}
+async function loadActivos(){const data=await fetch('/api/activos').then(r=>r.json());const tbody=document.getElementById('tabla-activos');tbody.innerHTML=data.length?data.map(a=>`<tr><td>${a.id}</td><td><strong>${a.nombre}</strong></td><td>${a.cliente_nombre}</td><td>${a.tipo}</td><td>${a.modelo||'—'}</td><td>${tagActivo(a.estado)}</td><td>${fmt(a.garantia_hasta)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteActivo(${a.id})">Eliminar</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No hay activos.</td></tr>';}
+document.getElementById('form-activo').addEventListener('submit',async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target).entries());const r=await fetch('/api/activos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(r.ok){alertEl('alert-activo','✅ '+j.mensaje,'success');e.target.reset();loadActivos();}else{alertEl('alert-activo','❌ '+j.error,'error');}});
+async function deleteActivo(id){if(!confirm('¿Eliminar activo?'))return;await fetch(`/api/activos/${id}`,{method:'DELETE'});loadActivos();}
+loadDashboard();
+</script>
+</body>
+</html>
